@@ -91,6 +91,13 @@ func Watch(ctx context.Context, watchDir string, rescanInterval time.Duration, s
 			}
 
 		case <-debounceTimer.C:
+			// Renaming a directory can drop the watch just added for its new
+			// path: fsnotify may handle the old path's move event afterwards.
+			// Re-register once events have settled, and before scanning so
+			// files created in the meantime are still found.
+			if err := registerAll(fsWatcher, watchDir); err != nil {
+				log.Debugf("could not re-register %s: %v", watchDir, err)
+			}
 			scanCallback()
 
 		case err, ok := <-fsWatcher.Errors:
