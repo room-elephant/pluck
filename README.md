@@ -13,7 +13,7 @@
 
 For a short overview, see the [Pluck page](https://roomelephant.com/projects/pluck/) on roomelephant.com.
 
-[![Release](https://img.shields.io/github/v/release/room-elephant/pluck)](https://github.com/room-elephant/pluck/releases) [![Docker pulls](https://haul.roomelephant.com/pluck.svg)](https://roomelephant.com/projects/pluck/) [![GitHub Container Registry](https://img.shields.io/badge/ghcr.io-pluck-2496ED?logo=github)](https://github.com/room-elephant/pluck/pkgs/container/pluck) [![License](https://img.shields.io/github/license/room-elephant/pluck)](https://github.com/room-elephant/pluck/blob/main/LICENSE) [![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=room-elephant_pluck&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=room-elephant_pluck)
+[![Release](https://img.shields.io/github/v/release/room-elephant/pluck)](https://github.com/room-elephant/pluck/releases) [![Docker pulls](https://haul.roomelephant.com/pluck.svg)](https://roomelephant.com/projects/pluck/) [![License](https://img.shields.io/github/license/room-elephant/pluck)](https://github.com/room-elephant/pluck/blob/main/LICENSE) [![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=room-elephant_pluck&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=room-elephant_pluck)
 
 ---
 
