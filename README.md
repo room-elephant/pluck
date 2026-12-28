@@ -11,6 +11,8 @@
 
 > Pluck watches your torrent client. Matches labels to rules. Moves files. Nothing more.
 
+For a short overview, see the [Pluck page](https://roomelephant.com/projects/pluck/) on roomelephant.com.
+
 [![Go](https://img.shields.io/badge/Go-1.26-00ADD8?style=flat-square&logo=go)](https://go.dev)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=flat-square)](LICENSE)
 [![Docker](https://img.shields.io/badge/Docker-ghcr.io%2FRoom--Elephant%2Fpluck-2496ED?style=flat-square&logo=docker)](https://ghcr.io/Room-Elephant/pluck)
