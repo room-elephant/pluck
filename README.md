@@ -9,17 +9,17 @@
 
 > **Lightweight, label-based torrent media sorter.**
 
-> Pluck watches your torrent client. Matches labels to rules. Moves files. Nothing more.
+> Pluck watches Transmission for completed downloads and places them in the right folder, based on their label. The originals stay where they are and keep seeding.
 
 For a short overview, see the [Pluck page](https://roomelephant.com/projects/pluck/) on roomelephant.com.
 
-[![Release](https://img.shields.io/github/v/release/room-elephant/pluck)](https://github.com/room-elephant/pluck/releases) [![Docker pulls](https://haul.roomelephant.com/pluck.svg)](https://roomelephant.com/projects/pluck/) [![GitHub Container Registry](https://img.shields.io/badge/ghcr.io-pluck-2496ED?logo=github)](https://github.com/room-elephant/pluck/pkgs/container/pluck) [![License](https://img.shields.io/github/license/room-elephant/pluck)](LICENSE) [![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=room-elephant_pluck&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=room-elephant_pluck)
+[![Release](https://img.shields.io/github/v/release/room-elephant/pluck)](https://github.com/room-elephant/pluck/releases) [![Docker pulls](https://haul.roomelephant.com/pluck.svg)](https://roomelephant.com/projects/pluck/) [![GitHub Container Registry](https://img.shields.io/badge/ghcr.io-pluck-2496ED?logo=github)](https://github.com/room-elephant/pluck/pkgs/container/pluck) [![License](https://img.shields.io/github/license/room-elephant/pluck)](https://github.com/room-elephant/pluck/blob/main/LICENSE) [![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=room-elephant_pluck&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=room-elephant_pluck)
 
 ---
 
 ## Why pluck?
 
-If you self-host a media server (Jellyfin, Plex, Audiobookshelf, Calibre-web) alongside a torrent client, you need a way to route completed downloads to the right library folder. The \*arr stack is powerful — but overkill if you just need **"label X → folder Y"**.
+If you self-host a media server (Jellyfin, Plex, Audiobookshelf, Calibre-web) alongside Transmission, you need a way to route completed downloads to the right library folder. The \*arr stack is powerful — but overkill if you just need **"label X → folder Y"**.
 
 That's what pluck does. Nothing more, nothing less.
 
@@ -33,10 +33,10 @@ Like Sonarr's import, but without the rest of Sonarr.
 
 ### 1. Create a rules file
 
-Map torrent labels to destination folders. One rule per line: `label:destination`.
+Create a `config` folder with a `rules.conf` file in it. Each line maps a torrent label to a destination folder: `label:destination`.
 
 ```ini
-# rules.conf
+# config/rules.conf
 audiobook:/data/media/audiobooks
 ebook:/data/media/ebooks
 music:/data/media/music
@@ -59,17 +59,18 @@ services:
       - PLUCK_MODE=hardlink
       - PLUCK_WATCH_DIR=/data/downloads/complete
     volumes:
-      - ./rules.conf:/config/rules.conf
+      # Holds rules.conf and the record of what was already placed
+      - ./config:/config
       # Mount the common parent as a single volume (required for hardlink mode)
       - /data:/data
 ```
 
 > Available on [Docker Hub](https://hub.docker.com/r/roomelephant/pluck) (`roomelephant/pluck`) 
-> and [GHCR](https://ghcr.io/Room-Elephant/pluck) (`ghcr.io/room-elephant/pluck`).
+> and [GHCR](https://github.com/room-elephant/pluck/pkgs/container/pluck) (`ghcr.io/room-elephant/pluck`).
 
 ### 3. Label your torrents
 
-Add labels in your torrent client. When a download completes, pluck picks it up and places it in the matching directory.
+Add labels in Transmission. When a download completes, pluck picks it up and places it in the matching directory.
 
 Torrents with **multiple labels** are processed per label — each label gets its own placement.
 
@@ -106,8 +107,10 @@ All configuration is done via environment variables:
 
 | Variable | Default | Description |
 |---|---|---|
-| `PLUCK_CLIENT` | `transmission` | Torrent client type |
+| `PLUCK_CLIENT` | `transmission` | Torrent client. Only `transmission` is supported |
 | `PLUCK_CLIENT_URL` | `http://transmission:9091` | Client URL |
+| `PLUCK_CLIENT_USER` | | Username, if Transmission asks for a login |
+| `PLUCK_CLIENT_PASS` | | Password, if Transmission asks for a login |
 | `PLUCK_MODE` | `hardlink` | `hardlink`, `symlink`, or `copy` |
 | `PLUCK_WATCH_DIR` | `/data/downloads` | Directory to watch for new files |
 | `PLUCK_RULES_FILE` | `/config/rules.conf` | Path to rules file |
@@ -147,13 +150,11 @@ tv:/data/media/tv
 > **⚠️ Symlink mode:** Ensure your media server container (Jellyfin, Plex, etc.) also mounts the downloads directory at the **same path**, so symlinks can resolve correctly.
 ---
 
-## Supported Clients
+## Scope
 
-| Client | Status |
-|---|---|
-| Transmission | ✅ Supported |
-| qBittorrent | 🔜 Planned |
-| Deluge | 🔜 Planned |
+Pluck works with Transmission only. It places files under their original names: it doesn't search for torrents, rename files or fetch metadata.
+
+It does what it was built for, and no more features are planned.
 
 ---
 
@@ -165,9 +166,10 @@ Test your rules without touching any files:
 docker run --rm \
   -e PLUCK_DRY_RUN=true \
   -e PLUCK_LOG_LEVEL=debug \
-  -v ./rules.conf:/config/rules.conf \
-  -v /data/downloads:/data/downloads \
-  ghcr.io/Room-Elephant/pluck:latest
+  -e PLUCK_CLIENT_URL=http://YOUR_SERVER_IP:9091 \
+  -v ./config:/config \
+  -v /data:/data \
+  roomelephant/pluck:latest
 ```
 
 ---
@@ -186,16 +188,6 @@ go build -o pluck ./cmd/pluck
 
 ---
 
-## Roadmap
-
-- [ ] qBittorrent support
-- [ ] Deluge support
-- [ ] Post-pluck webhook notifications (Audiobookshelf rescan, Discord, etc.)
-- [ ] Post-pluck custom scripts
-- [ ] Health check endpoint
-
----
-
 ## License
 
-[MIT](LICENSE)
+[MIT](https://github.com/room-elephant/pluck/blob/main/LICENSE)
